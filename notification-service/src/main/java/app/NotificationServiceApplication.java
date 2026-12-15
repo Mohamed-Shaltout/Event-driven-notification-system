@@ -9,7 +9,8 @@ import java.nio.charset.StandardCharsets;
 public class NotificationServiceApplication {
     public static void main(String[] args) throws Exception {
         ConnectionFactory factory =new ConnectionFactory();
-        factory.setHost("localhost");
+        String rabbitHost = System.getenv().getOrDefault("RABBITMQ_HOST", "localhost");
+        factory.setHost(rabbitHost);
         try(Connection connection = factory.newConnection(); 
             Channel channel = connection.createChannel();){
             
