@@ -36,7 +36,7 @@ public class UserServiceApplication {
                 InputStream input = exchange.getRequestBody();
                 String body = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 
-                String message = "{\"type\":\"user.created\"," + body + "}";
+                String message = "{\"type\":\"user.created\"," + body.substring(1, body.length() - 1) + "}";
                 channel.basicPublish("events", "user.created", null, message.getBytes(StandardCharsets.UTF_8));
 
                 System.out.println("Published: " + message);
