@@ -22,11 +22,11 @@ graph LR
 
 Three containers on one Compose network:
 
-| Service | Role | Inbound ports |
-|---|---|---|
-| `user-service` | HTTP endpoint `POST /signup`; wraps the request into a `user.created` event and publishes it to the `events` exchange | 8080 |
-| `notification-service` | Declares the durable `notifications` queue, binds it to `events` with routing key `user.created`, consumes events, acknowledges manually | - |
-| `rabbitmq` | Broker: stores and routes events; management UI included | 5672 (AMQP), 15672 (UI) |
+| Service                | Role                                                                                                                                     | Inbound ports           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `user-service`         | HTTP endpoint `POST /signup`; wraps the request into a `user.created` event and publishes it to the `events` exchange                    | 8080                    |
+| `notification-service` | Declares the durable `notifications` queue, binds it to `events` with routing key `user.created`, consumes events, acknowledges manually | -                       |
+| `rabbitmq`             | Broker: stores and routes events; management UI included                                                                                 | 5672 (AMQP), 15672 (UI) |
 
 Producer and consumer are fully decoupled: neither knows the other's address,
 and they can be started, stopped and rebuilt independently.
@@ -99,7 +99,11 @@ The signup still returns HTTP 201 (the producer never notices the consumer is go
 and when notification-service comes back it immediately receives and acknowledges
 the event that was stored meanwhile. The broker's storage outlives the consumer.
 
-<!-- TODO: add a screenshot of this log sequence here -->
+![Failure and recovery: consumer stopped, event published while dead, consumer restarted, event delivered and acked](screenshots/failure-recovery-log.png)
+
+The broker's own metrics confirm it: one message queued while the consumer was down, then drained and acknowledged when it returned.
+
+![RabbitMQ overview: queued message draining and consumer ack spike](screenshots/failure-recovery-graph.png)
 
 ## Repo structure
 
